@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
 import os
-
+import dj_database_url
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,14 +26,16 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-change-me')
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 
+
 ALLOWED_HOSTS = [
-    "asl-translator-live.onrender.com",
-    "localhost",
+    os.environ.get("RENDER_EXTERNAL_HOSTNAME", "localhost"),
     "127.0.0.1",
 ]
+
 CSRF_TRUSTED_ORIGINS = [
-    "https://asl-translator-live.onrender.com",
-]
+    f"https://{os.environ.get('RENDER_EXTERNAL_HOSTNAME')}"
+] if os.environ.get('RENDER_EXTERNAL_HOSTNAME') else []
+
 # Application definition
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 INSTALLED_APPS = [
@@ -81,10 +83,11 @@ WSGI_APPLICATION = 'A2SL.wsgi.application'
 # https://docs.djangoproject.com/en/3.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{os.path.join(BASE_DIR, 'db.sqlite3')}",
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )
 }
 
 
