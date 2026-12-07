@@ -10,7 +10,8 @@ nltk.download('punkt')
 nltk.download('punkt_tab')
 nltk.download('averaged_perceptron_tagger_eng')
 nltk.download('wordnet')
-from django.contrib.staticfiles import finders
+import os
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 
 def home_view(request):
@@ -90,19 +91,31 @@ def animation_view(request):
 				words = temp
 
 
+		
+		# Match words with available video files
+		asset_dir = os.path.join(settings.BASE_DIR, 'assets')
+		
+		available_videos = {}
+		
+		for filename in os.listdir(asset_dir):
+		    if filename.lower().endswith('.mp4'):
+		        video_name = os.path.splitext(filename)[0]
+		        available_videos[video_name.lower()] = video_name
+		
 		filtered_text = []
+		
 		for w in words:
-			path = w.capitalize() + ".mp4"
-			f = finders.find(path)
-			#splitting the word if its animation is not present in database
-			if not f:
-				for c in w:
-					filtered_text.append(c)
-			#otherwise animation of word
-			else:
-				filtered_text.append(w)
-		words = filtered_text;
-
+		    video_word = available_videos.get(w.lower())
+		
+		    if video_word:
+		        filtered_text.append(video_word)
+		    else:
+		        for c in w:
+		            letter_video = available_videos.get(c.lower())
+		            if letter_video:
+		                filtered_text.append(letter_video)
+		
+		words = filtered_text
 
 		return render(request,'animation.html',{'words':words,'text':text})
 	else:
